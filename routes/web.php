@@ -26,7 +26,38 @@ use App\Livewire\Sales\InvoiceView;
 use App\Livewire\Sales\ReceiptEditor;
 use App\Livewire\Sales\ReceiptList;
 use App\Livewire\Sales\ReceiptView;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/health/readiness', function () {
+    $checks = [];
+    $healthy = true;
+
+    try {
+        DB::select('SELECT 1');
+        $checks['database'] = 'ok';
+    } catch (\Throwable) {
+        $checks['database'] = 'fail';
+        $healthy = false;
+    }
+
+    try {
+        Cache::put('ops:readiness_probe', '1', 10);
+        $checks['cache'] = Cache::get('ops:readiness_probe') === '1' ? 'ok' : 'fail';
+        if ($checks['cache'] !== 'ok') {
+            $healthy = false;
+        }
+    } catch (\Throwable) {
+        $checks['cache'] = 'fail';
+        $healthy = false;
+    }
+
+    return response()->json([
+        'status' => $healthy ? 'ok' : 'degraded',
+        'checks' => $checks,
+    ], $healthy ? 200 : 503);
+})->name('ops.readiness');
 
 // Authentication and company selection are the only screens reachable without
 // an entered tenant context. Every other screen runs behind the company.context

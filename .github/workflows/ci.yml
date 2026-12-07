@@ -109,6 +109,15 @@ jobs:
             | xargs -0 -n 1 -P 4 php -l > /dev/null
           echo "PHP syntax OK"
 
+      - name: Shell script & Compose config validation
+        run: |
+          bash -n docker/entrypoint.sh tools/backup-mysql.sh tools/deploy-prod.sh
+          cp .env.production.example .env.production
+          DB_PASSWORD=ci_placeholder DB_ROOT_PASSWORD=ci_placeholder \
+            docker compose -f compose.prod.yml --env-file .env.production config --quiet
+          rm -f .env.production
+          echo "Shell & Compose OK"
+
       - name: Git whitespace check
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
@@ -149,7 +158,10 @@ jobs:
           coverage: none
 
       - name: Install MySQL client tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client
+        run: |
+          if ! command -v mysqldump >/dev/null 2>&1 || ! command -v mysql >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client
+          fi
 
       - name: Install PHP dependencies from lockfile
         run: composer install --prefer-dist --no-interaction --no-progress
