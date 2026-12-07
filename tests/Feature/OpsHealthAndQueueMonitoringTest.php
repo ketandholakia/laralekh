@@ -23,21 +23,15 @@ it('exposes /up liveness and /health/readiness JSON probe', function () {
 
 it('runs ops:health check and verifies worker heartbeat and failed-job thresholds', function () {
     // Baseline without --check-worker passes
-    $this->artisan('ops:health --json')
-        ->assertSuccessful();
+    expect(Artisan::call('ops:health', ['--json' => true]))->toBe(0);
 
     // Missing worker heartbeat fails when --check-worker is set
     Cache::forget(OpsWorkerHeartbeatJob::CACHE_KEY);
-    $this->artisan('ops:health --check-worker --json')
-        ->assertFailed();
+    expect(Artisan::call('ops:health', ['--check-worker' => true, '--json' => true]))->toBe(1);
 
     // Dispatching heartbeat job marks worker healthy
     (new OpsWorkerHeartbeatJob)->handle();
-    $this->artisan('ops:health --check-worker --json')
-        ->assertSuccessful();
-
-    $output = '';
-    Artisan::call('ops:health', ['--check-worker' => true, '--json' => true]);
+    expect(Artisan::call('ops:health', ['--check-worker' => true, '--json' => true]))->toBe(0);
     $decoded = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
     expect($decoded['status'])->toBe('ok')
         ->and($decoded['checks']['database']['status'])->toBe('ok')
@@ -46,8 +40,7 @@ it('runs ops:health check and verifies worker heartbeat and failed-job threshold
 
     // Stale heartbeat (> 180s) fails
     Cache::put(OpsWorkerHeartbeatJob::CACHE_KEY, now()->subSeconds(300)->toIso8601String(), 300);
-    $this->artisan('ops:health --check-worker')
-        ->assertFailed();
+    expect(Artisan::call('ops:health', ['--check-worker' => true]))->toBe(1);
 
     // Failed jobs exceeding max-failed threshold fails
     DB::table('failed_jobs')->insert([
@@ -58,6 +51,5 @@ it('runs ops:health check and verifies worker heartbeat and failed-job threshold
         'exception' => 'Simulated failure',
         'failed_at' => now(),
     ]);
-    $this->artisan('ops:health --max-failed=0')
-        ->assertFailed();
+    expect(Artisan::call('ops:health', ['--max-failed' => 0]))->toBe(1);
 });
