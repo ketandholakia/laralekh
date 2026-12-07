@@ -759,3 +759,22 @@ evidence (commit SHA, CI run).
 - **CI:** PR run `45582427374` 4/4 SUCCESS (Backend SQLite 1m11s: 476 passed / 1 todo / 1753 assertions; Backend MySQL 8.4 1m2s: migration up/rollback/up PASS, 53 passed / 137 assertions, backup/restore PASS; Frontend build 6s; Quality and security 10s).
 - **Post-merge baseline:** `main` @ `786075b` — full suite 476 passed / 1 todo / 1753 assertions (SQLite), plus verified MySQL 8.4 CI lane.
 - **Outstanding:** Remaining MS-08 tasks are `LL-P5-002` (Deployment pipeline; pending DEC-022 hosting decision) and `LL-P5-005` (Queue supervision).
+
+## 2026-12-08 — Docker Compose production pipeline & queue supervision (LL-P5-002 & LL-P5-005, PR #41)
+
+- **Summary:** Formalized **DEC-022** (Docker Compose containerized hosting target) and completed **MS-08 (Production readiness)** by delivering `LL-P5-002` and `LL-P5-005`. Added multi-stage `Dockerfile` (`assets` Node 24 Tailwind build, `app` PHP 8.4 FPM/CLI with `opcache` & `phpredis`, `web` Nginx 1.27 with baked static assets), `.dockerignore`, `compose.prod.yml` (`web`, `app`, `worker`, `scheduler`, `mysql:8.4`, `redis:7-alpine`), `.env.production.example`, `docker/entrypoint.sh`, `docker/nginx/default.conf`, `docker/php/opcache.ini`, `tools/deploy-prod.sh`, and `docs/ops/deployment-and-queues.md`. Implemented queue supervision and health monitoring with `OpsWorkerHeartbeatJob` (scheduled every minute in `routes/console.php`), `ops:health` Artisan command (`OpsHealthCheckCommand`), `GET /health/readiness` HTTP probe in `routes/web.php`, and structured `Queue::failing` error logging in `AppServiceProvider`. Extended `.github/workflows/ci.yml` (`Quality and security`) to validate shell script syntax and `compose.prod.yml` configuration.
+- **Task IDs:** LL-P5-002 (COMPLETED), LL-P5-005 (COMPLETED). Completes milestone **MS-08 (Production readiness)**.
+- **Files/modules:** `.dockerignore`, `.env.production.example`,
+  `.github/workflows/ci.yml`, `Dockerfile`,
+  `app/Console/Commands/OpsHealthCheckCommand.php`,
+  `app/Jobs/OpsWorkerHeartbeatJob.php`,
+  `app/Providers/AppServiceProvider.php`, `compose.prod.yml`,
+  `docker/entrypoint.sh`, `docker/nginx/default.conf`,
+  `docker/php/opcache.ini`, `docs/ops/deployment-and-queues.md`,
+  `routes/console.php`, `routes/web.php`,
+  `tests/Feature/OpsHealthAndQueueMonitoringTest.php`,
+  `tools/deploy-prod.sh`.
+- **Commits:** `c78336f`, `c34acb7`, `2318489` merged via **PR #41** (merge commit **`7fb87d6`**, 2026-12-08).
+- **CI:** PR run `47941662613` 4/4 SUCCESS (Backend SQLite 53s: 478 passed / 1 todo / 1765 assertions; Backend MySQL 8.4 1m2s: migration up/rollback/up PASS, 53 passed / 137 assertions, backup/restore PASS; Frontend build 9s; Quality and security 13s).
+- **Post-merge baseline:** `main` @ `7fb87d6` — full suite 478 passed / 1 todo / 1765 assertions (SQLite), plus verified MySQL 8.4 CI lane and Compose validation.
+- **Outstanding:** **MS-08** is complete. Remaining roadmap items are decision-gated MS-04B accounting workflows (`LL-P1-007`, `LL-P1-010`, `LL-P1-011`) and externally blocked items (`LL-P2-001` GSTR-1 JSON schema, `LL-P4-001`–`004`).
