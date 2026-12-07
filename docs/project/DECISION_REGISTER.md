@@ -39,7 +39,7 @@ still need an owner call are `PROPOSED`.
 | DEC-019 | User administration expectations | Direct user creation/linking with initial password; `is_active` boolean on `company_user` pivot table (deactivated members fail `isMemberOf`); company-scoped custom roles with permission catalog and quick templates | PR #18 (merge `60765ff`, 2026-11-24); `UserManager`, `RoleManager`, `UserAndRoleManagementTest` | OWNER_APPROVED (PR #18) |
 | DEC-020 | PDF customization scope | Company-level letterhead spacer (`hide_header`), custom secondary trade names, contact info lines, logo data URI, bank remittance details, footer terms, and signature designation | LL-P3-008; PR #25 (merge `af18f0e`, 2026-11-24) | OWNER_APPROVED (PR #25) |
 | DEC-021 | Integration providers and credentials | UNDECIDED: IRP/GSP choice, e-way credentials, bank feed source | LL-P4-001…003 | PROPOSED |
-| DEC-022 | Hosting/deployment target | UNDECIDED: environment for production readiness work | LL-P5-002 | PROPOSED |
+| DEC-022 | Hosting/deployment target | Docker Compose containerized stack (`Dockerfile` multi-stage PHP 8.4 FPM + Nginx 1.27, `compose.prod.yml` with `web`, `app`, `worker`, `scheduler`, `mysql:8.4`, `redis:7-alpine`, `tools/deploy-prod.sh`, `ops:health` + `/health/readiness`) | LL-P5-002, LL-P5-005; PR #41 (merge `7fb87d6`, 2026-12-08) | OWNER_APPROVED (PR #41) |
 
 ## Notes
 

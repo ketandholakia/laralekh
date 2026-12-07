@@ -215,19 +215,23 @@ were remediated on the same branch (commit `22fbdc0`).
   tested with Sanctum token auth and permission gates.
 - **Owner acceptance:** per-integration.
 
-## MS-08 — Production readiness — IN_PROGRESS
+## MS-08 — Production readiness — COMPLETED (2026-12-08)
 
 - **Progress annotation:** LL-P5-001 (README refresh) and LL-P5-004 (composer
-  audit re-review) were completed on 2026-11-18 as part of the
-  owner-authorized hardening/documentation pass — commit `16c599a`, **PR #4**
-  merged as `8132cf8`. On 2026-11-25, **LL-P5-006** (SQLite/MySQL trigger
-  parity tests + MySQL 8.4 CI job) and **LL-P5-003** (Backup & restore strategy,
+  audit re-review) were completed on 2026-11-18 (`16c599a`, **PR #4** merged
+  as `8132cf8`). On 2026-11-25, **LL-P5-006** (SQLite/MySQL trigger parity
+  tests + MySQL 8.4 CI job) and **LL-P5-003** (Backup & restore strategy,
   runbook, and automated `laravix_test_restore_*` verification) were completed
-  and merged via **PR #39** (merge `786075b`, CI 4/4 green: SQLite 476 passed /
-  1 todo / 1753 assertions; MySQL 8.4 migration up/rollback/up PASS, 53 passed /
-  137 assertions, end-to-end backup & restore verified). Remaining tasks:
-  LL-P5-002 (deployment) and LL-P5-005 (queue supervision) — both PROPOSED,
-  approval Required pending the hosting decision (DEC-022).
+  and merged via **PR #39** (merge `786075b`, CI 4/4 green). On 2026-12-08,
+  following owner approval of **DEC-022** (Docker Compose containerized target),
+  **LL-P5-002** (multi-stage `Dockerfile`, `compose.prod.yml`,
+  `tools/deploy-prod.sh`, Nginx/OPcache config) and **LL-P5-005** (supervised
+  `worker` container, `OpsWorkerHeartbeatJob`, `ops:health` Artisan check,
+  `/health/readiness`, `Queue::failing` structured logging) were completed and
+  merged via **PR #41** (merge `7fb87d6`, CI 4/4 green: SQLite 478 passed / 1
+  todo / 1765 assertions; MySQL 8.4 migration up/rollback/up PASS, 53 passed /
+  137 assertions, backup/restore PASS; Compose config validation PASS). All 6
+  MS-08 tasks are complete.
 - **Included tasks:** LL-P5-001…LL-P5-006.
 - **Entry criteria:** owner decision on target hosting.
 - **Exit criteria:** documented rehearsed deployment; proven backup/restore;
