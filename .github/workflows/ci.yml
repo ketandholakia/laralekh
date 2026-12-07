@@ -109,6 +109,13 @@ jobs:
             | xargs -0 -n 1 -P 4 php -l > /dev/null
           echo "PHP syntax OK"
 
+      - name: Shell script & Compose config validation
+        run: |
+          bash -n docker/entrypoint.sh tools/backup-mysql.sh tools/deploy-prod.sh
+          DB_PASSWORD=ci_placeholder DB_ROOT_PASSWORD=ci_placeholder \
+            docker compose -f compose.prod.yml --env-file .env.production.example config --quiet
+          echo "Shell & Compose OK"
+
       - name: Git whitespace check
         run: |
           BASE="${{ github.event.pull_request.base.sha }}"
